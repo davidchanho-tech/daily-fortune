@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 신비로운 운세</title>
+    <style>
+        /* 기본 설정 */
+        body {
+            background-color: #1a1a2e;
+            color: #f5f5f5;
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0; /* 위아래 여백 추가 */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #e94560;
+        }
+
+        /* 입력 폼 ----------------- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #a2a2d0;
+        }
+
+        .date-selectors { display: flex; gap: 10px; }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2a2a4a;
+            color: #ffffff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 14px;
+            padding-right: 30px;
+        }
+
+        .date-selectors select { flex: 1; text-align: center; padding-left: 10px; }
+
+        .remember-group {
+            display: flex; align-items: center; gap: 8px;
+            margin-top: -10px; margin-bottom: 20px;
+            font-size: 0.9rem; color: #a2a2d0;
+        }
+        .remember-group input[type="checkbox"] { width: 16px; height: 16px; accent-color: #e94560; }
+
+        .main-btn {
+            width: 100%; padding: 15px;
+            background-color: #e94560; color: #ffffff;
+            border: none; border-radius: 8px;
+            font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; margin-top: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .main-btn:hover { background-color: #d1304b; }
+
+        #loading {
+            display: none; margin-top: 25px;
+            font-size: 1rem; color: #e94560;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+
+        /* 운세 결과 영역 UI ----------------- */
+        #result-container {
+            display: none;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        /* 종합운세 박스 */
+        .overall-box {
+            background-color: #2a2a4a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 1rem;
+            border-left: 4px solid #e94560; /* 포인트 선 */
+        }
+        .overall-box h3 {
+            margin: 0 0 10px 0;
+            color: #e94560;
+            font-size: 1.2rem;
+        }
+
+        /* 아이콘 버튼 컨테이너 */
+        .icon-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* 개별 아이콘 버튼 */
+        .icon-btn {
+            flex: 1;
+            background-color: #2a2a4a;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px 5px;
+            color: #f5f5f5;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .icon-btn span { font-size: 1.5rem; } /* 이모지 크기 */
+        
+        /* 버튼이 눌렸을 때(활성화) 상태 */
+        .icon-btn.active {
+            background-color: #e94560;
+            border-color: #ff6b81;
+            font-weight: bold;
+        }
+
+        /* 상세 운세 내용 박스 */
+        .detail-box {
+            background-color: #1f1f3a;
+            padding: 20px;
+            border-radius: 12px;
+            line-height: 1.6;
+            font-size: 1rem;
+            min-height: 100px;
+            display: none; /* 처음엔 숨김 */
+        }
+        .detail-box.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✨ 오늘의 신비로운 운세</h1>
+        
+        <div class="input-group">
+            <label>생년월일</label>
+            <div class="date-selectors">
+                <select id="birthYear" required><option value="" disabled selected>년도</option></select>
+                <select id="birthMonth" required><option value="" disabled selected>월</option></select>
+                <select id="birthDay" required><option value="" disabled selected>일</option></select>
+            </div>
+        </div>
+
+        <div class="remember-group">
+            <input type="checkbox" id="rememberMe">
+            <label for="rememberMe">생년월일 기억하기</label>
+        </div>
+        
+        <div class="input-group">
+            <label for="birthTime">태어난 시간</label>
+            <select id="birthTime" required>
+                <option value="" disabled selected>시간 선택</option>
+                <option value="모름">모름</option>
+                <option value="子(자) 23:30 ~ 01:29">子(자) 23:30 ~ 01:29</option>
+                <option value="丑(축) 01:30 ~ 03:29">丑(축) 01:30 ~ 03:29</option>
+                <option value="寅(인) 03:30 ~ 05:29">寅(인) 03:30 ~ 05:29</option>
+                <option value="卯(묘) 05:30 ~ 07:29">卯(묘) 05:30 ~ 07:29</option>
+                <option value="辰(진) 07:30 ~ 09:29">辰(진) 07:30 ~ 09:29</option>
+                <option value="巳(사) 09:30 ~ 11:29">巳(사) 09:30 ~ 11:29</option>
+                <option value="午(오) 11:30 ~ 13:29">午(오) 11:30 ~ 13:29</option>
+                <option value="未(미) 13:30 ~ 15:29">未(미) 13:30 ~ 15:29</option>
+                <option value="申(신) 15:30 ~ 17:29">申(신) 15:30 ~ 17:29</option>
+                <option value="酉(유) 17:30 ~ 19:29">酉(유) 17:30 ~ 19:29</option>
+                <option value="戌(술) 19:30 ~ 21:29">戌(술) 19:30 ~ 21:29</option>
+                <option value="亥(해) 21:30 ~ 23:29">亥(해) 21:30 ~ 23:29</option>
+            </select>
+        </div>
+
+        <button id="submitBtn" class="main-btn">나의 오늘의 운세 확인하기</button>
+
+        <div id="loading">우주의 기운을 모아 운세를 분석 중입니다... 🌌</div>
+        
+        <div id="result-container">
+            <div class="overall-box">
+                <h3>🌟 오늘의 종합운세</h3>
+                <div id="text-overall"></div>
+            </div>
+
+            <div class="icon-buttons">
+                <button class="icon-btn" onclick="showDetail('love', this)">
+                    <span>❤️</span>애정운
+                </button>
+                <button class="icon-btn" onclick="showDetail('wealth', this)">
+                    <span>💰</span>재물운
+                </button>
+                <button class="icon-btn" onclick="showDetail('career', this)">
+                    <span>💼</span>직장운
+                </button>
+            </div>
+
+            <div id="detail-display" class="detail-box">
+                위의 아이콘을 클릭하여 상세 운세를 확인해보세요!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "AQ.Ab8RN6Lbj7f7KJP8smDD6RFwQM6JQFLHESlkzL3gUi6YUYH9uQ"; 
+
+        const yearSelect = document.getElementById('birthYear');
+        const monthSelect = document.getElementById('birthMonth');
+        const daySelect = document.getElementById('birthDay');
+        const timeSelect = document.getElementById('birthTime');
+        const rememberCheckbox = document.getElementById('rememberMe');
+        
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingDiv = document.getElementById('loading');
+        
+        // 결과 영역 요소들
+        const resultContainer = document.getElementById('result-container');
+        const textOverall = document.getElementById('text-overall');
+        const detailDisplay = document.getElementById('detail-display');
+
+        // 서버에서 받아온 각 운세 데이터를 저장해둘 전역 변수
+        let fortuneData = {
+            love: "",
+            wealth: "",
+            career: ""
+        };
+
+        // 1. 연도 생성
+        const currentYear = new Date().getFullYear();
+        for (let i = currentYear; i >= 1930; i--) {
+            const opt = document.createElement('option');
+            opt.value = i; opt.innerHTML = i + '년';
+            yearSelect.appendChild(opt);
+        }
+
+        // 2. 월 생성
+        for (let i = 1; i <= 12; i++) {
+            const opt = document.createElement('option');
+            opt.value = i; opt.innerHTML = i + '월';
+            monthSelect.appendChild(opt);
+        }
+
+        // 3. 일 생성 로직
+        function updateDays() {
+            const y = parseInt(yearSelect.value) || 2000;
+            const m = parseInt(monthSelect.value) || 1;
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const currentDay = daySelect.value;
+            
+            daySelect.innerHTML = '<option value="" disabled selected>일</option>';
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const opt = document.createElement('option');
+                opt.value = i; opt.innerHTML = i + '일';
+                daySelect.appendChild(opt);
+            }
+            if (currentDay && currentDay <= daysInMonth) daySelect.value = currentDay;
+        }
+
+        yearSelect.addEventListener('change', updateDays);
+        monthSelect.addEventListener('change', updateDays);
+        updateDays(); 
+
+        // 4. 저장된 생년월일 불러오기
+        const savedData = localStorage.getItem('fortuneBirthInfo');
+        if (savedData) {
+            try {
+                const data = JSON.parse(savedData);
+                if (data.year) yearSelect.value = data.year;
+                if (data.month) monthSelect.value = data.month;
+                updateDays();
+                if (data.day) daySelect.value = data.day;
+                if (data.time) timeSelect.value = data.time;
+                rememberCheckbox.checked = true;
+            } catch (e) { console.error("에러", e); }
+        }
+
+        // 특정 아이콘 버튼을 눌렀을 때 실행되는 함수
+        window.showDetail = function(category, btnElement) {
+            // 모든 버튼에서 active(눌림 효과) 클래스 제거
+            const allBtns = document.querySelectorAll('.icon-btn');
+            allBtns.forEach(btn => btn.classList.remove('active'));
+
+            // 클릭된 버튼에만 active 클래스 추가
+            btnElement.classList.add('active');
+
+            // 화면에 해당 카테고리의 텍스트 띄우기
+            detailDisplay.innerText = fortuneData[category];
+            
+            // 애니메이션을 위해 클래스를 뺐다가 다시 넣음
+            detailDisplay.classList.remove('show');
+            void detailDisplay.offsetWidth; // 브라우저에 강제 리렌더링 유도
+            detailDisplay.classList.add('show');
+        }
+
+        // 5. 운세 확인 버튼 클릭 시 동작
+        submitBtn.addEventListener('click', async () => {
+            const year = yearSelect.value;
+            const month = monthSelect.value;
+            const day = daySelect.value;
+            const time = timeSelect.value;
+
+            if (!year || !month || !day || !time) {
+                alert("생년월일과 태어난 시간을 모두 선택해주세요!");
+                return;
+            }
+
+            if (rememberCheckbox.checked) {
+                localStorage.setItem('fortuneBirthInfo', JSON.stringify({ year, month, day, time }));
+            } else {
+                localStorage.removeItem('fortuneBirthInfo');
+            }
+
+            // 로딩 시작, 결과창 및 이전 데이터 초기화
+            loadingDiv.style.display = 'block';
+            resultContainer.style.display = 'none';
+            submitBtn.disabled = true;
+            detailDisplay.classList.remove('show');
+            detailDisplay.innerText = "위의 아이콘을 클릭하여 상세 운세를 확인해보세요!";
+            document.querySelectorAll('.icon-btn').forEach(btn => btn.classList.remove('active'));
+
+            // 데이터를 자르기(파싱) 쉽도록 프롬프트(명령어)를 아주 엄격하게 변경했습니다.
+            const promptText = `사용자의 생년월일은 ${year}년 ${month}월 ${day}일, 태어난 시간은 '${time}'이야. 
+            명리학 기반으로 오늘 운세를 분석해줘. 다른 인사말은 절대 쓰지 말고, 반드시 아래의 대괄호 양식에 맞춰서 답변해줘.
+
+            [종합]
+            여기에 100단어 이내로 오늘의 종합 운세 작성
+            [애정]
+            여기에 200자 이내로 애정운 작성
+            [재물]
+            여기에 200자 이내로 재물운 작성
+            [직장]
+            여기에 200자 이내로 직장운 작성`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+            
+            const requestBody = {
+                contents: [{ parts: [{ text: promptText }] }]
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`[상태 코드: ${response.status}] ${errorData.error.message}`);
+                }
+
+                const data = await response.json();
+                let rawText = data.candidates[0].content.parts[0].text;
+
+                // AI가 준 텍스트에서 '[종합]', '[애정]' 등의 글자를 기준으로 텍스트를 분리합니다.
+                try {
+                    const textOverallExtracted = rawText.split('[애정]')[0].replace('[종합]', '').trim();
+                    const textLoveExtracted = rawText.split('[애정]')[1].split('[재물]')[0].trim();
+                    const textWealthExtracted = rawText.split('[재물]')[1].split('[직장]')[0].trim();
+                    const textCareerExtracted = rawText.split('[직장]')[1].trim();
+
+                    // 화면과 변수에 잘라낸 데이터 넣기
+                    textOverall.innerText = textOverallExtracted;
+                    fortuneData.love = textLoveExtracted;
+                    fortuneData.wealth = textWealthExtracted;
+                    fortuneData.career = textCareerExtracted;
+
+                    // 결과 화면 보이기
+                    resultContainer.style.display = 'block';
+
+                } catch (parseError) {
+                    // AI가 형식을 지키지 않아서 자르기에 실패했을 경우의 대비책
+                    console.error("데이터 파싱 에러:", parseError);
+                    textOverall.innerText = rawText; // 통째로 보여줌
+                    resultContainer.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error("에러 발생:", error);
+                alert("운세를 불러오는 데 실패했습니다.\n" + error.message);
+            } finally {
+                loadingDiv.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
